@@ -126,13 +126,7 @@ export default function Dashboard({ appointments, filters }: Props) {
                 </div>
                
             </div>
-            {firstLoad && (
-             <DynamicForm
-                    schema={schemaForm}
-                    initialValues={selectedAppointment}
-                    onSubmit={handleSubmit}
-                  />
-            )}
+           
 
              <Dialog open={open} onOpenChange={(v) => {
                 setOpen(v);
@@ -144,7 +138,13 @@ export default function Dashboard({ appointments, filters }: Props) {
                         {selectedAppointment ? 'Edita los datos de la cita.' : 'Completa el formulario para crear una nueva cita.'}
                     </DialogDescription>
                   
-                    
+                    {firstLoad && (
+             <DynamicForm
+                    schema={schemaForm}
+                    initialValues={selectedAppointment}
+                    onSubmit={handleSubmit}
+                  />
+            )}
                 </DialogContent>
             </Dialog>
              <ConfirmDeleteDialog

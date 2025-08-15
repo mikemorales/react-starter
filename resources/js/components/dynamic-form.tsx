@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, forwardRef, useImperativeHandle } from "react"
+import { useState, useEffect, forwardRef, useImperativeHandle, memo } from "react"
 import { useForm, Controller } from "react-hook-form"
 import { Form } from "./ui/form"
 import { Progress } from "@/components/ui/progress"
@@ -28,6 +28,38 @@ interface DynamicFormProps {
   showSubmitButton?: boolean;
   disableScroll?: boolean;
 }
+const MemoizedSelectField = memo(({ field, error, onFieldChange, control }: {
+  field: FormField;
+  error?: string;
+  onFieldChange?: (name: string, value: any) => void;
+  control: Control<any>;
+}) => {
+    console.log("===DEBUG===", field.name);
+  return (
+    <Controller
+      name={field.name}
+      control={control}
+      rules={field.validation}
+      render={({ field: { onChange, value } }) => (
+        <SelectField
+          label={field.label ?? ''}
+          name={field.name}
+          value={value}
+          options={field.options || []}
+          placeholder={field.placeholder}
+          error={error}
+          disabled={field.disabled}
+          onChange={(newValue) => {
+            onChange(newValue);
+            if (onFieldChange) {
+              onFieldChange(field.name, newValue);
+            }
+          }}
+        />
+      )}
+    />
+  );
+});
 
 export const DynamicForm = forwardRef((props: DynamicFormProps, ref) => {
 
@@ -213,31 +245,7 @@ export const DynamicForm = forwardRef((props: DynamicFormProps, ref) => {
         );
       
       case "select": {
-        console.log("===DEBUG===");
-        return (
-          <Controller
-            name={field.name}
-            control={form.control}
-            rules={field.validation}
-            render={({ field: { onChange, value } }) => (
-              <SelectField
-                label={field.label ?? ''}
-                name={field.name}
-                value={value}
-                options={field.options || []}
-                placeholder={field.placeholder}
-                error={error}
-                disabled={field.disabled}
-                onChange={(newValue) => {
-                  onChange(newValue);
-                  if (onFieldChange) {
-                    onFieldChange(field.name, newValue);
-                  }
-                }}
-              />
-            )}
-          />
-        );
+       return <MemoizedSelectField field={field} error={error} onFieldChange={onFieldChange} control={form.control} />
       }
       
       case "switch":
