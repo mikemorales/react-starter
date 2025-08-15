@@ -39,11 +39,12 @@ export const SelectField: React.FC<SelectFieldProps> = ({
       <Label htmlFor={name}>
         <span dangerouslySetInnerHTML={{ __html: label }} />
       </Label>
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={setOpen} modal={true}>
         <PopoverTrigger asChild>
           <Button
             variant="outline"
             role="combobox"
+            aria-expanded={open}
             className={cn(
               "w-full justify-between",
               !value && "text-muted-foreground"
@@ -56,7 +57,12 @@ export const SelectField: React.FC<SelectFieldProps> = ({
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-full p-0">
+        <PopoverContent 
+          className="w-[--radix-popover-trigger-width] p-0" 
+          align="start"
+          style={{ zIndex: 9999 }}
+          sideOffset={4}
+        >
           <Command>
             <CommandInput placeholder="Click aquí para Buscar..." />
             <CommandEmpty>No se encontraron resultados.</CommandEmpty>
@@ -64,18 +70,13 @@ export const SelectField: React.FC<SelectFieldProps> = ({
               {options.map(option => (
                 <CommandItem
                   key={option.value}
-                  value={option.label}
-                  onSelect={() => {
+                  value={option.value}
+                  onSelect={(selectedValue) => {
+                    console.log("CommandItem onSelect:", selectedValue, "->", option.value);
                     onChange(option.value);
-                    setOpen(false); // Cerrar el popover después de seleccionar
+                    setOpen(false);
                   }}
-                  onWheel={(e) => {
-                    // Permitir que el evento de scroll se propague al contenedor padre
-                    const commandGroup = e.currentTarget.closest('[cmdk-root]')?.querySelector('[cmdk-group]');
-                    if (commandGroup) {
-                      commandGroup.scrollTop += e.deltaY;
-                    }
-                  }}
+                  className="cursor-pointer"
                 >
                   <Check
                     className={cn(
